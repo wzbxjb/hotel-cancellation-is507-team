@@ -46,4 +46,4 @@ Three lessons: training rows must be chosen by date, not by outcome; a better ra
 
 ### 9. Close (slide 10) (7:20-7:30, 10s)
 
-One-sentence bottom line: lead time carries the signal and the forest ranks later bookings best, but test on booking-time data and recalibrate before acting. Thank you; questions.
+One sentence: our result is a hold, a retrospective finding that is not yet ready for booking-time use. Thank you. Our code is on GitHub, and we are happy to take questions.

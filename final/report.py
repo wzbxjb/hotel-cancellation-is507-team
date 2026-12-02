@@ -309,7 +309,7 @@ def talk(x):
         ('Implications and what we learned', '8. Lessons, and what we improved (slide 9)', 45,
          'Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.'),
         ('Implications and what we learned', '9. Close (slide 10)', 10,
-         'One-sentence bottom line: lead time carries the signal and the forest ranks later bookings best, but test on booking-time data and recalibrate before acting. Thank you; questions.')]
+         'One sentence: our result is a hold, a retrospective finding that is not yet ready for booking-time use. Thank you. Our code is on GitHub, and we are happy to take questions.')]
     lines = ['# Eight-minute talk outline', '',
              f'Matches the speaker notes in IS507_Final_Presentation.pptx. Target about 7:30 of speaking ({sum(s for _, _, s, _ in parts)} seconds planned) plus about 0:30 spare for slide changes and hand-offs, so the 8-minute limit is safe. Split of the planned time: data and problem (slides 1 to 3) about 25%, main result (slides 4 to 7) about 50%, implications and what we learned (slides 8 to 10) about 25%; slides 11 to 13 (backups, contributions) are not timed.', '']
     start, group = 0, None

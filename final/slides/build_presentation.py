@@ -415,14 +415,20 @@ s = prs.slides.add_slide(BLANK)
 s.background.fill.solid()
 s.background.fill.fore_color.rgb = rgb(DARK)
 box(s, 0, 0, 0.16, 7.5, CORAL, shape=MSO_SHAPE.RECTANGLE)
-text(s, 0.9, 1.55, 11.5, 0.5, "BOTTOM LINE", 14, "A9C6D4", True)
-text(s, 0.88, 2.1, 11.8, 2.0, ["Lead time carries the signal; the forest",
-                               "ranks later bookings best."], 38, "FFFFFF", True)
-text(s, 0.9, 3.75, 11.4, 0.9,
-     "Before anyone acts on the scores: test them on booking-time data and recalibrate.", 21, "D6E4ED")
-text(s, 0.9, 5.6, 11, 0.5, "Thank you  •  Questions?", 26, GOLD, True)
-text(s, 0.9, 6.5, 11.5, 0.4, "Code, report and tables: github.com/wzbxjb/hotel-cancellation-is507-team", 15, "D6E4ED")
-notes(s, "Close (about 0:10): one-sentence bottom line, thank you, then Q&A. Spare time in the plan: about 0:30 for slide changes and hand-offs.")
+text(s, 0.9, 1.2, 11.5, 1.3, "Thank you", 66, "FFFFFF", True)
+text(s, 0.9, 2.6, 11.5, 1.0, "Questions?", 48, GOLD, True)
+ln = s.shapes.add_connector(1, Inches(1.0), Inches(4.05), Inches(11.9), Inches(4.05))
+ln.line.color.rgb = rgb("4C7284")
+ln.line.width = Pt(1.5)
+text(s, 0.9, 4.35, 11.6, 0.9,
+     "Hold: a retrospective result, not yet ready for booking-time use.", 24, "D6E4ED")
+text(s, 0.9, 5.55, 2.0, 0.35, "CODE ON GITHUB", 12, "A9C6D4", True)
+link = text(s, 0.9, 5.95, 11.6, 0.45, "github.com/wzbxjb/hotel-cancellation-is507-team", 20, "FFFFFF")
+link.click_action.hyperlink.address = "https://github.com/wzbxjb/hotel-cancellation-is507-team"  # shape link keeps our text color
+link.text_frame.paragraphs[0].runs[0].font.underline = True
+text(s, 0.9, 6.7, 6, 0.35, "Group 16  ·  Zhe Wang and Zhengxuan Du", 14, "A9C6D4")
+notes(s, "Close (about 0:10). One sentence: our result is a hold, a retrospective finding that is not yet ready for booking-time use. "
+         "Thank you. Our code is on GitHub, and we are happy to take questions. Spare time in the plan: about 0:30 for slide changes and hand-offs.")
 
 # ---------------------------------------------------------------- 12. Contributions
 s = prs.slides.add_slide(BLANK)
