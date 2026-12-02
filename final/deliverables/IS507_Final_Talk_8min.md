@@ -10,7 +10,7 @@ Can earlier hotel bookings tell us which later bookings will be canceled? Group 
 
 ### 1. Question, data and target (slide 2) (0:05-1:00, 55s)
 
-Can earlier hotel bookings tell us which later bookings will be canceled or become no-shows? A reservation is not an occupied room. The data are 119,390 anonymized booking records from two Portuguese hotels, published by Antonio and colleagues in 2019; one row is one booking. Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant baseline. There is no booking-creation date, so we use arrival date minus lead time, and some fields were rebuilt near arrival. This is a retrospective analysis: prediction and association, not causes.
+Can earlier hotel bookings tell us which later bookings will be canceled or become no-shows? A reservation is not an occupied room. We use the Hotel Booking Demand dataset, published by Antonio and colleagues in 2019: 119,390 anonymized booking records from two Portuguese hotels; one row is one booking. Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant baseline. There is no booking-creation date, so we use arrival date minus lead time, and some fields were rebuilt near arrival. This is a retrospective analysis: prediction and association, not causes.
 
 ### 2. Split and label timing (slide 3) (1:00-1:50, 50s)
 
@@ -28,7 +28,7 @@ We shuffled each original column five times on the validation window and measure
 
 ### 5. Calibration and subgroups (slide 6) (3:55-4:55, 60s)
 
-These checks are descriptive and were run after the test was scored. The forest ranks better, but most of its ranking comes from separating short-lead from long-lead bookings. Both models under-predict the test rate by about three points (29.4% and 30.0% predicted against 32.6% observed), and the error flips sign with lead time. Bookings made more than 180 days ahead cannot be judged in this archive.
+Random forest looks like the winner, but are its probabilities accurate? On the left, the forest ranks bookings better, but within a lead-time group both models are weak, and beyond 180 days they cannot rank. On the right, both models make errors across lead-time groups. For bookings made within seven days of arrival, logistic regression predicts 19 percent and the forest 13 percent, while only 8 percent cancel. In most lead-time groups the forest is closer. Overall ECE, which groups bookings by predicted probability instead, is lower for logistic regression, 0.028 against 0.047. The two views differ, so neither model is consistently accurate. Better ranking is not accurate probabilities, and both need recalibration.
 
 ### 6. Claim-evidence table (slide 7) (4:55-5:40, 45s)
 
@@ -38,11 +38,11 @@ Walk the claim-evidence table quickly: three supported claims, one partly suppor
 
 ### 7. Recommendation (slide 8) (5:40-6:35, 55s)
 
-Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once before the design was finalized. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.
+Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But some features were recorded near arrival, so we cannot guarantee they were available when the booking was made. That is the key reason. Also the probabilities run about three points low, and this test window was already scored once before the design was finalized. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.
 
 ### 8. Lessons, and what we improved (slide 9) (6:35-7:20, 45s)
 
-Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.
+Three lessons: training rows must be chosen by date, not by outcome; better ranking is not accurate probabilities, and both models need recalibration; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.
 
 ### 9. Close (slide 10) (7:20-7:30, 10s)
 

@@ -180,8 +180,8 @@ text(s, 7.0, 5.43, 5.4, 1.4, bullets([
     "Arrivals end Aug 2017: few long-lead 2017 bookings"]), 15.5, spacing=4)
 footer(s, "doi.org/10.1016/j.dib.2018.11.126  •  github.com/rfordatascience/tidytuesday (2020-02-11). Claims are predictive associations for two hotels, not causal effects.")
 notes(s, "Data and problem, part 1 (about 0:55). Can earlier hotel bookings tell us which later bookings will be "
-         "canceled or become no-shows? A reservation is not an occupied room. The data are 119,390 anonymized booking "
-         "records from two Portuguese hotels, published by Antonio and colleagues in 2019; one row is one booking. "
+         "canceled or become no-shows? A reservation is not an occupied room. We use the Hotel Booking Demand dataset, published by Antonio and colleagues in 2019: 119,390 anonymized booking "
+         "records from two Portuguese hotels; one row is one booking. "
          "Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant "
          "baseline. The catch: there is no booking-creation date, so we use arrival date minus lead time, and some "
          "fields were rebuilt near arrival. This is a retrospective analysis: prediction and association, not causes.")
@@ -321,16 +321,23 @@ for i, (h, b) in enumerate(items):
     card(s, 9.1, y, 3.5, 1.0, "FFFFFF")
     text(s, 9.28, y + 0.1, 3.2, 0.3, h, 13.5, NAVY, True)
     text(s, 9.28, y + 0.42, 3.2, 0.55, b, 12.5, GREY)
-text(s, 0.76, 4.95, 11.8, 1.2, bullets([
-    "RF beats the baseline in both hotels (AUC 0.75 resort, 0.67 city) and in every lead-time band.",
-    "Errors change sign with lead time: LR predicts 19% for 0-7 days ahead, where 8% cancel."]), 16.5, spacing=4)
-text(s, 0.78, 6.15, 11.8, 0.4, "RF is the better ranker; LR gives the more trustworthy probabilities (ECE 0.028 vs 0.047).",
-     19.3, TEAL, True)
+for k, (lab, val_, c_) in enumerate([("LR", "0.028", TEAL), ("RF", "0.047", CORAL)]):
+    x_ = 0.74 + k * 2.45
+    card(s, x_, 4.9, 2.3, 1.3, "FFFFFF")
+    text(s, x_ + 0.2, 4.98, 2.0, 0.3, f"OVERALL ECE · {lab}", 11.5, c_, True)
+    text(s, x_ + 0.2, 5.3, 2.0, 0.6, val_, 34, NAVY, True)
+text(s, 0.74, 6.27, 4.8, 0.3, "ECE: 10 bins by predicted probability; lower is better.", 10.5, GREY)
+text(s, 5.85, 4.95, 6.75, 1.3, bullets([
+    "By lead-time band, RF is closer to the observed rate in 3 of 5 bands, LR in 1, and 1 is a tie.",
+    "Example, 0-7 days ahead: LR predicts 19%, RF 13%, but only 8% cancel."]), 15.5, spacing=4)
+text(s, 0.78, 6.58, 11.8, 0.4, "RF ranks better; LR has lower overall ECE; both show errors across lead-time groups.",
+     17.5, TEAL, True)
 footer(s, "Run after the test was scored; descriptive only, nothing was changed because of them. Arrival month is not a valid subgroup here: it fixes lead time by construction.")
-notes(s, "Main result 3 (about 1:00). These checks are descriptive and were run after the test was "
-         "scored. The forest ranks better, but most of its ranking comes from separating short-lead from long-lead "
-         "bookings. Both models under-predict the test rate by about three points, and the error flips sign with "
-         "lead time. Bookings made more than 180 days ahead cannot be judged in this archive.")
+notes(s, "Main result 3 (about 1:00). Random forest looks like the winner, but are its probabilities accurate? On the left, the forest ranks bookings better, "
+         "but within a lead-time group both models are weak, and beyond 180 days they cannot rank. On the right, both models make errors across lead-time groups. "
+         "For bookings made within seven days of arrival, logistic regression predicts 19 percent and the forest 13 percent, while only 8 percent cancel. "
+         "In most lead-time groups the forest is closer. Overall ECE, which groups bookings by predicted probability instead, is lower for logistic regression, 0.028 against 0.047. "
+         "The two views differ, so neither model is consistently accurate. Better ranking is not accurate probabilities, and both need recalibration.")
 
 # ---------------------------------------------------------------- 10. Claims
 s = prs.slides.add_slide(BLANK)
@@ -368,7 +375,7 @@ text(s, 0.9, 2.85, 2.3, 0.8, "not use, not reject", 15.5, "D6E4ED", align=PP_ALI
 card(s, 3.5, 1.5, 9.1, 2.35, "FFFFFF")
 text(s, 3.75, 1.66, 8.6, 0.3, "WHY NOT USE YET, IN ORDER OF WEIGHT", 14.5, TEAL, True)
 text(s, 3.75, 2.05, 8.6, 1.8, [
-    [("1  ", {"bold": True, "color": CORAL}), "Booking-time performance is untested: features were rebuilt near arrival."],
+    [("1  ", {"bold": True, "color": CORAL}), "Untested at booking time: some features were recorded near arrival."],
     [("2  ", {"bold": True, "color": CORAL}), "Probabilities are biased by lead time; misleading as rates (e.g. overbooking)."],
     [("3  ", {"bold": True, "color": CORAL}), "The final test is a second look at a window scored once before."]], 16, INK, spacing=6)
 card(s, 0.74, 4.05, 5.8, 2.4, MINT, None)
@@ -386,14 +393,14 @@ text(s, 6.93, 4.6, 5.55, 1.85, bullets([
     "For causal questions, or to refuse or charge guests"]), 15, spacing=3)
 footer(s, "Not reject: the model beats the baseline in both hotels, every lead-time band and every booking month.")
 notes(s, "Implications 1 (about 0:55). Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. "
-         "But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once before the design was finalized. "
+         "But some features were recorded near arrival, so we cannot guarantee they were available when the booking was made. That is the key reason. Also the probabilities run about three points low, and this test window was already scored once before the design was finalized. "
          "Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.")
 
 # ---------------------------------------------------------------- I2. Learned
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Implications · 2 of 2", "What we learned")
 lessons = [("An outcome is known only when it happens.", "Train on finished stays; read validation and test labels after every outcome is in."),
-           ("A better ranker is not a better probability.", "The forest ranks best; logistic regression is better calibrated."),
+           ("Better ranking is not accurate probabilities.", "The forest ranks best, but both models' probabilities need recalibration."),
            ("A test set is spent once it is seen.", "Our final test is a second look at a window scored once before, and we say so.")]
 for i, (h, b_) in enumerate(lessons):
     y = 1.55 + i * 1.5
@@ -402,11 +409,11 @@ for i, (h, b_) in enumerate(lessons):
     text(s, 1.75, y + 0.17, 10.6, 0.45, h, 20, NAVY, True)
     text(s, 1.75, y + 0.68, 10.6, 0.5, b_, 15.5, GREY)
 box(s, 0.73, 6.15, 11.87, 0.62, CORAL, adj=0.2)
-text(s, 0.98, 6.27, 11.4, 0.4, "What we refined: source stated, time-based split, every booking scored, random forest added, test exposure disclosed.",
+text(s, 0.98, 6.27, 11.4, 0.4, "What we refined: source stated, time-based split, all bookings scored, tuned forest, test exposure disclosed.",
      15, "FFFFFF", True)
 footer(s, "Each change is marked ▲ on the slide where it appears.")
 notes(s, "Implications, part 2 (about 0:45). Three lessons. One: an outcome is known only when it happens, so labels must be "
-         "read late enough. Two: a better ranker is not a better probability; the forest ranks best but logistic regression is better calibrated. "
+         "read late enough. Two: better ranking is not accurate probabilities; the forest ranks best, but both models' probabilities need recalibration. "
          "Three: a test set is spent once seen, so we disclose that our final test is a second look. One-line recap: the orange tags on earlier slides "
          "show what we refined: stated source, time-based split, every booking scored, a tuned random forest, and disclosed test exposure.")
 

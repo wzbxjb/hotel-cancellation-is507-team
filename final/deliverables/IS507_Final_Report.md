@@ -76,7 +76,7 @@ Table 4. Calibration of predicted probabilities (details in Appendix D).
 
 Intercept and slope come from a logistic regression of the outcome on the model's log-odds; perfect calibration is intercept 0 and slope 1. ECE is the size-weighted mean absolute gap between observed and predicted rates over ten equal-size bins.
 
-Calibration and subgroups (Appendix D, with the variable-importance Figure A1) refine the picture. Both models under-predict the test cancellation rate (29.4% forest and 30.0% logistic regression against 32.6% observed); the forest's probabilities are too compressed (slope 1.33), logistic regression is better calibrated (ECE 0.028 against 0.047). Lead time alone reaches AUC 0.646 on the test window against 0.700 for the forest, and within lead-time bands up to 180 days the forest's AUC is only 0.61 to 0.66: most of the ranking is separating short-lead from long-lead bookings, and the other features add a real but small increment.
+Calibration and subgroups (Appendix D, with the variable-importance Figure A1) refine the picture. Both models under-predict the test cancellation rate (29.4% forest and 30.0% logistic regression against 32.6% observed); the forest's probabilities are too compressed (slope 1.33), logistic regression has the lower overall ECE (0.028 against 0.047). ECE groups bookings by predicted probability, whereas by lead-time band the forest's mean prediction is closer to the observed rate in 3 of 5 bands, logistic regression in 1, with 1 tied, so neither model is consistently accurate and both need recalibration. Lead time alone reaches AUC 0.646 on the test window against 0.700 for the forest, and within lead-time bands up to 180 days the forest's AUC is only 0.61 to 0.66: most of the ranking is separating short-lead from long-lead bookings, and the other features add a real but small increment.
 
 ## 4. Interpretation and recommendation
 
@@ -162,7 +162,7 @@ These checks were run on the saved predictions after the test window was scored 
 
 Figure A2. Calibration on the validation and test windows.
 
-The forest's top decile averages 0.50 predicted against 0.61 observed. The forest is the better ranker; logistic regression gives the more trustworthy probabilities.
+The forest's top decile averages 0.50 predicted against 0.61 observed. The forest is the better ranker, logistic regression has the lower overall ECE, and neither is consistently well calibrated across lead-time bands.
 
 | Hotel (test)   |      n |   Observed rate |   RF AUC |   LR AUC |   RF observed - predicted |   LR observed - predicted | RF / baseline Log Loss   |
 |:---------------|-------:|----------------:|---------:|---------:|--------------------------:|--------------------------:|:-------------------------|

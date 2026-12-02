@@ -126,6 +126,12 @@ def build():
     bm = mo.query('window == "test" and model == "RF" and grouping == "booking_month"')
     am = mo.query('window == "test" and model == "RF" and grouping == "arrival_date_month"').set_index('group')
 
+    _e_lr = (lt[('mean_predicted', 'LR')]-lt[('observed_rate', 'RF')]).abs()
+    _e_rf = (lt[('mean_predicted', 'RF')]-lt[('observed_rate', 'RF')]).abs()
+    _d = _e_lr-_e_rf
+    n_rf_closer, n_lr_closer = int((_d > .005).sum()), int((_d < -.005).sum())
+    n_tie = 5-n_rf_closer-n_lr_closer
+
     # ======================= MAIN TEXT =======================
     heading('Hotel Cancellation Prediction', True)
     p('IS 507 Final | Group 16: Zhe Wang and Zhengxuan Du | Code: ' + REPO)
@@ -176,7 +182,7 @@ def build():
           [[w.capitalize(), m_, f'{r.observed_rate:.4f}', f'{r.mean_predicted:.4f}', f'{r.calibration_intercept:.2f}', f'{r.calibration_slope:.2f}', f'{r.ece_deciles:.3f}']
            for (w, m_), r in cal.iterrows()], widths=[65, 45, 70, 75, 80, 75, width-410])
     p('Intercept and slope come from a logistic regression of the outcome on the model\'s log-odds; perfect calibration is intercept 0 and slope 1. ECE is the size-weighted mean absolute gap between observed and predicted rates over ten equal-size bins.', True)
-    p(f'Calibration and subgroups (Appendix D, with the variable-importance Figure A1) refine the picture. Both models under-predict the test cancellation rate ({rf.mean_predicted:.1%} forest and {lr.mean_predicted:.1%} logistic regression against {test.loc["RF", "rate"]:.1%} observed); the forest\'s probabilities are too compressed (slope {rf.calibration_slope:.2f}), logistic regression is better calibrated (ECE {lr.ece_deciles:.3f} against {rf.ece_deciles:.3f}). Lead time alone reaches AUC {lead_auc:.3f} on the test window against {test.loc["RF", "auc"]:.3f} for the forest, and within lead-time bands up to 180 days the forest\'s AUC is only {rf_band.min():.2f} to {rf_band.max():.2f}: most of the ranking is separating short-lead from long-lead bookings, and the other features add a real but small increment.')
+    p(f'Calibration and subgroups (Appendix D, with the variable-importance Figure A1) refine the picture. Both models under-predict the test cancellation rate ({rf.mean_predicted:.1%} forest and {lr.mean_predicted:.1%} logistic regression against {test.loc["RF", "rate"]:.1%} observed); the forest\'s probabilities are too compressed (slope {rf.calibration_slope:.2f}), logistic regression has the lower overall ECE ({lr.ece_deciles:.3f} against {rf.ece_deciles:.3f}). ECE groups bookings by predicted probability, whereas by lead-time band the forest\'s mean prediction is closer to the observed rate in {n_rf_closer} of 5 bands, logistic regression in {n_lr_closer}, with {n_tie} tied, so neither model is consistently accurate and both need recalibration. Lead time alone reaches AUC {lead_auc:.3f} on the test window against {test.loc["RF", "auc"]:.3f} for the forest, and within lead-time bands up to 180 days the forest\'s AUC is only {rf_band.min():.2f} to {rf_band.max():.2f}: most of the ranking is separating short-lead from long-lead bookings, and the other features add a real but small increment.')
 
     heading('4. Interpretation and recommendation')
     p('What the evidence supports, and what it does not:')
@@ -242,7 +248,7 @@ def build():
     p('These checks were run on the saved predictions after the test window was scored (final/checks.py) and are descriptive: nothing was changed because of them.')
     image('04_calibration.png', 140)
     p('Figure A2. Calibration on the validation and test windows.', True)
-    p(f'The forest\'s top decile averages {topbin.mean_predicted:.2f} predicted against {topbin.observed_rate:.2f} observed. The forest is the better ranker; logistic regression gives the more trustworthy probabilities.')
+    p(f'The forest\'s top decile averages {topbin.mean_predicted:.2f} predicted against {topbin.observed_rate:.2f} observed. The forest is the better ranker, logistic regression has the lower overall ECE, and neither is consistently well calibrated across lead-time bands.')
     table(['Hotel (test)', 'n', 'Observed rate', 'RF AUC', 'LR AUC', 'RF observed - predicted', 'LR observed - predicted', 'RF / baseline Log Loss'],
           [[h, n(r[('n', 'RF')]), f'{r[("observed_rate", "RF")]:.3f}', f'{r[("auc", "RF")]:.3f}', f'{r[("auc", "LR")]:.3f}',
             f'{r[("observed_minus_predicted", "RF")]:+.3f}', f'{r[("observed_minus_predicted", "LR")]:+.3f}',
@@ -293,7 +299,7 @@ def talk(x):
         ('Data and problem', '0. Title (slide 1)', 5,
          'Can earlier hotel bookings tell us which later bookings will be canceled? Group 16.'),
         ('Data and problem', '1. Question, data and target (slide 2)', 55,
-         'Can earlier hotel bookings tell us which later bookings will be canceled or become no-shows? A reservation is not an occupied room. The data are 119,390 anonymized booking records from two Portuguese hotels, published by Antonio and colleagues in 2019; one row is one booking. Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant baseline. There is no booking-creation date, so we use arrival date minus lead time, and some fields were rebuilt near arrival. This is a retrospective analysis: prediction and association, not causes.'),
+         'Can earlier hotel bookings tell us which later bookings will be canceled or become no-shows? A reservation is not an occupied room. We use the Hotel Booking Demand dataset, published by Antonio and colleagues in 2019: 119,390 anonymized booking records from two Portuguese hotels; one row is one booking. Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant baseline. There is no booking-creation date, so we use arrival date minus lead time, and some fields were rebuilt near arrival. This is a retrospective analysis: prediction and association, not causes.'),
         ('Data and problem', '2. Split and label timing (slide 3)', 50,
          f'We split by booking date, on purpose: the model should predict bookings that come later. An outcome is known only when it happens, so on July 1, 2016 some training bookings have no outcome yet. We train only on bookings whose planned stay was already over: {int(kept.n):,} of {int(allc.n):,}. That depends on dates, not outcomes, and the chart shows it works: in each lead-time group the kept rows cancel at about the true rate. Validation and test labels are read on October 1, 2017, so no booking is dropped. This is a retrospective evaluation.'),
         ('Main result', '3. Model comparison (slide 4)', 75,
@@ -301,13 +307,14 @@ def talk(x):
         ('Main result', '4. Which variables matter (slide 5)', 50,
          f'We shuffled each original column five times on the validation window and measured the increase in Log Loss. Lead time is first in both models, {x["lrimp"].loc["lead_time", "mean_increase_log_loss"]:.3f} for logistic regression and {x["rfimp"].loc["lead_time", "mean_increase_log_loss"]:.3f} for the forest, more than twice any other column. Hotel and market segment follow. Longer lead time and group bookings go with higher cancellation odds; direct and resort bookings go with lower odds. These are associations, not causal effects.'),
         ('Main result', '5. Calibration and subgroups (slide 6)', 60,
-         f'These checks are descriptive and were run after the test was scored. The forest ranks better, but most of its ranking comes from separating short-lead from long-lead bookings. Both models under-predict the test rate by about three points ({cal.loc[("test", "RF"), "mean_predicted"]:.1%} and {cal.loc[("test", "LR"), "mean_predicted"]:.1%} predicted against {test.loc["RF", "rate"]:.1%} observed), and the error flips sign with lead time. Bookings made more than 180 days ahead cannot be judged in this archive.'),
+         "Random forest looks like the winner, but are its probabilities accurate? On the left, the forest ranks bookings better, but within a lead-time group both models are weak, and beyond 180 days they cannot rank. On the right, both models make errors across lead-time groups. For bookings made within seven days of arrival, logistic regression predicts 19 percent and the forest 13 percent, while only 8 percent cancel. In most lead-time groups the forest is closer. Overall ECE, which groups bookings by predicted probability instead, is lower for logistic regression, 0.028 against 0.047. The two views differ, so neither model is consistently accurate. Better ranking is not accurate probabilities, and both need recalibration."
+),
         ('Main result', '6. Claim-evidence table (slide 7)', 45,
          'Walk the claim-evidence table quickly: three supported claims, one partly supported, four not supported or not tested. This is what drives the recommendation.'),
         ('Implications and what we learned', '7. Recommendation (slide 8)', 55,
-         'Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once before the design was finalized. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.'),
+         'Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But some features were recorded near arrival, so we cannot guarantee they were available when the booking was made. That is the key reason. Also the probabilities run about three points low, and this test window was already scored once before the design was finalized. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.'),
         ('Implications and what we learned', '8. Lessons, and what we improved (slide 9)', 45,
-         'Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.'),
+         'Three lessons: training rows must be chosen by date, not by outcome; better ranking is not accurate probabilities, and both models need recalibration; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.'),
         ('Implications and what we learned', '9. Close (slide 10)', 10,
          'One sentence: our result is a hold, a retrospective finding that is not yet ready for booking-time use. Thank you. Our code is on GitHub, and we are happy to take questions.')]
     lines = ['# Eight-minute talk outline', '',
