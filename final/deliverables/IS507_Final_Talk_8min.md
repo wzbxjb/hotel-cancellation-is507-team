@@ -36,6 +36,6 @@ Walk the claim-evidence table quickly: three supported claims, one partly suppor
 
 Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once at the Midterm, so the final test is a second look. Before anyone acts on these scores, the model needs a prospective test on booking-time data and recalibration. It should not be used for bookings made more than about 180 days ahead, as literal probabilities, or for causal or policy questions.
 
-### 8. From midterm to final, and lessons (slide 9) (7:00-8:00, 60s)
+### 8. Lessons, and what we improved (slide 9) (7:00-8:00, 60s)
 
-The midterm shaped the final: the maturity rule that dropped 47% of validation bookings is gone, we added and tuned a nonlinear model, we stopped relying on the 0.5 threshold, and we disclosed that the test window had been seen. Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen.
+Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: since the midterm we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.

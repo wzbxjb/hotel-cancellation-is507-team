@@ -88,6 +88,11 @@ def header(s, n, kicker, title):
     text(s, 12.17, 0.28, 0.5, 0.3, f"{n:02d}", 12.5, GREY, align=PP_ALIGN.RIGHT)
 
 
+def improved(s, label="Improved since midterm"):
+    box(s, 9.0, 0.22, 3.1, 0.34, CORAL, adj=0.5)
+    text(s, 9.0, 0.285, 3.1, 0.22, "▲ " + label.upper(), 10, "FFFFFF", True, PP_ALIGN.CENTER)
+
+
 def footer(s, t):
     text(s, 0.7, 7.13, 11.9, 0.2, t, 9.5, GREY)
 
@@ -140,6 +145,7 @@ notes(s, "Title (a few seconds; fold into the next slide). Can earlier hotel boo
 # ---------------------------------------------------------------- D1. Problem and data
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Data and problem · 1 of 2", "Can earlier bookings flag later cancellations?")
+improved(s, "Source now stated up front")
 card(s, 0.73, 1.45, 11.87, 1.05, MINT, None)
 text(s, 0.98, 1.55, 11.4, 0.9, [
     [("Problem:  ", {"bold": True, "color": TEAL}), ("a reservation is not an occupied room; cancellations and no-shows blur occupancy.", {})],
@@ -183,6 +189,7 @@ notes(s, "Data and problem, part 1 (about 1:00). Can earlier hotel bookings tell
 # ---------------------------------------------------------------- D2. Split and labels
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Data and problem · 2 of 2", "Split by booking date; label only what was knowable")
+improved(s, "Time-based split, all rows scored")
 splits = [("TRAIN", TEAL, "39,865", "Jul 2015 – Jun 2016 · fit"),
           ("VALIDATE", NAVY, "26,572", "Jul – Dec 2016 · tune"),
           ("TEST¹", CORAL, "22,869", "Jan – May 2017 · score once")]
@@ -254,6 +261,7 @@ notes(s, "Data and problem, part 2 (about 1:00). We split by booking date: train
 # ---------------------------------------------------------------- 7. Results
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Main result · 1 of 4", "The forest is better on the test window")
+improved(s, "New: tuned random forest")
 picture(s, FIG + "03_model_comparison.png", 0.6, 1.45, 8.0, 3.6)
 card(s, 8.85, 1.5, 3.75, 3.5, MINT, None)
 text(s, 9.07, 1.68, 3.4, 0.3, "TEST: RF MINUS LR", 14.5, TEAL, True)
@@ -280,6 +288,7 @@ notes(s, "Main result 1 (about 1:15). We compare a constant baseline, logistic r
 # ---------------------------------------------------------------- 8. Importance
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Main result · 2 of 4", "Lead time carries most of the signal")
+improved(s, "New: key variable identified")
 picture(s, FIG + "02_permutation_importance.png", 0.6, 1.4, 8.1, 3.15)
 card(s, 8.9, 1.5, 3.7, 3.0, "FFFFFF")
 text(s, 9.12, 1.66, 3.3, 0.3, "LR ODDS RATIOS", 14.5, TEAL, True)
@@ -328,6 +337,7 @@ notes(s, "Main result 3 (about 1:00). These checks are descriptive and were run 
 # ---------------------------------------------------------------- 10. Claims
 s = prs.slides.add_slide(BLANK)
 header(s, 0, "Main result · 4 of 4", "What the evidence supports")
+improved(s, "New: test exposure disclosed")
 groups = [("SUPPORTED", TEAL, MINT, [
               "Both models beat the base rate on later bookings (RF -0.060 Log Loss)",
               "RF ranks later bookings better than LR (AUC +0.039)",
@@ -385,35 +395,26 @@ notes(s, "Implications 1 (about 1:00). Our recommendation is hold. The findings 
          "It should not be used for bookings made more than about 180 days ahead, as literal probabilities, or for "
          "causal or policy questions.")
 
-# ---------------------------------------------------------------- I2. Learned + midterm
+# ---------------------------------------------------------------- I2. Learned
 s = prs.slides.add_slide(BLANK)
-header(s, 0, "Implications · 2 of 2", "What we learned, and what we improved")
-card(s, 0.73, 1.5, 6.6, 4.95, "FFFFFF")
-text(s, 0.98, 1.65, 6.2, 0.3, "IMPROVED SINCE THE MIDTERM", 14.5, TEAL, True)
-rows = [("Data source", "Authors, year, journal and CSV origin stated up front"),
-        ("Time split", "Split by booking date, so every score is on later bookings"),
-        ("Key variable", "Lead time: over 2x the importance of any other column"),
-        ("Labels and models", "Every validation booking scored; random forest added and tuned"),
-        ("Test exposure", "Earlier scoring of the test window disclosed in every claim")]
-for i, (a, b) in enumerate(rows):
-    y = 2.08 + i * 0.86
-    text(s, 0.98, y, 2.2, 0.75, a, 14, GREY, True)
-    text(s, 3.1, y, 0.3, 0.4, "→", 16, CORAL, True)
-    text(s, 3.45, y, 3.75, 0.75, b, 14, INK, True)
-card(s, 7.5, 1.5, 5.1, 4.95, MINT, None)
-text(s, 7.75, 1.65, 4.7, 0.3, "WHAT WE LEARNED", 14.5, TEAL, True)
-text(s, 7.75, 2.1, 4.65, 4.3, [
-    [("1  ", {"bold": True, "color": CORAL}), ("An outcome is known only when it happens.", {"bold": True, "color": NAVY})],
-    [("Train on finished stays; read test labels after every outcome is in.", {"size": 14, "color": GREY})],
-    [("2  ", {"bold": True, "color": CORAL}), ("A better ranker is not a better probability.", {"bold": True, "color": NAVY})],
-    [("RF ranks best; LR is better calibrated.", {"size": 14, "color": GREY})],
-    [("3  ", {"bold": True, "color": CORAL}), ("A test set is spent once it is seen.", {"bold": True, "color": NAVY})],
-    [("Our final test is a second look, and we say so.", {"size": 14, "color": GREY})]], 16, INK, spacing=5)
-footer(s, "Midterm deck: train 39,865 · validation 14,088 of 26,572 bookings · logistic regression only.")
-notes(s, "Implications, part 2 (about 1:00). Since the midterm we state the data source up front; we split by booking "
-         "date because the goal is predicting future bookings; we show which variable matters most, lead time; every "
-         "validation booking is now scored and a random forest was added; and the earlier test scoring is disclosed. Then the three lessons: an outcome is known only "
-         "when it happens, so labels must be read late enough; a better ranker is not a better probability; a test set is spent once seen.")
+header(s, 0, "Implications · 2 of 2", "What we learned")
+lessons = [("An outcome is known only when it happens.", "Train on finished stays; read validation and test labels after every outcome is in."),
+           ("A better ranker is not a better probability.", "The forest ranks best; logistic regression is better calibrated."),
+           ("A test set is spent once it is seen.", "Our final test is a second look at the midterm window, and we say so.")]
+for i, (h, b_) in enumerate(lessons):
+    y = 1.55 + i * 1.5
+    card(s, 0.73, y, 11.87, 1.3, MINT if i % 2 == 0 else "FFFFFF", None if i % 2 == 0 else LINE)
+    text(s, 1.0, y + 0.2, 0.6, 0.8, str(i + 1), 34, CORAL, True)
+    text(s, 1.75, y + 0.17, 10.6, 0.45, h, 20, NAVY, True)
+    text(s, 1.75, y + 0.68, 10.6, 0.5, b_, 15.5, GREY)
+box(s, 0.73, 6.15, 11.87, 0.62, CORAL, adj=0.2)
+text(s, 0.98, 6.27, 11.4, 0.4, "Since the midterm: source stated, time-based split, every booking scored, random forest added, test exposure disclosed.",
+     15, "FFFFFF", True)
+footer(s, "Each change is marked ▲ on the slide where it appears.")
+notes(s, "Implications, part 2 (about 1:00). Three lessons. One: an outcome is known only when it happens, so labels must be "
+         "read late enough. Two: a better ranker is not a better probability; the forest ranks best but logistic regression is better calibrated. "
+         "Three: a test set is spent once seen, so we disclose that our final test is a second look. One-line recap: the orange tags on earlier slides "
+         "show what we changed since the midterm: stated source, time-based split, every booking scored, a tuned random forest, and disclosed test exposure.")
 
 # ---------------------------------------------------------------- 13. Close
 s = prs.slides.add_slide(BLANK)
@@ -426,7 +427,7 @@ text(s, 0.88, 2.1, 11.8, 2.0, ["Lead time carries the signal; the forest",
 text(s, 0.9, 3.75, 11.4, 0.9,
      "Before anyone acts on the scores: test them on booking-time data and recalibrate.", 21, "D6E4ED")
 text(s, 0.9, 5.6, 11, 0.5, "Thank you  •  Questions?", 26, GOLD, True)
-text(s, 0.9, 6.5, 11.5, 0.4, "Report, code and tables: final/ in the project package", 13, "A9C6D4")
+text(s, 0.9, 6.5, 11.5, 0.4, "Code, report and tables: github.com/wzbxjb/hotel-cancellation-is507-team", 15, "D6E4ED")
 notes(s, "Close and open Q&A.")
 
 # ---------------------------------------------------------------- 12. Contributions
