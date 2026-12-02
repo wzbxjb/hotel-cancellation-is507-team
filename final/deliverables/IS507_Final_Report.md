@@ -18,11 +18,11 @@ The file has no booking-creation date, so we use booking date = arrival date - l
 
 ## 2. Method
 
-Training rule. An outcome is known only when it happens: on the cancellation date or at check-out. A booking is therefore a training row only if its planned stay ended before the fit date, July 1, 2016. This depends on dates, never on the outcome, and keeps 39,865 of 57,475 bookings (30.7% canceled). Keeping instead the bookings whose outcome happens to be known early would keep mostly cancellations, because a cancellation is recorded before the stay and a check-out only at its end. The cost is that long-lead bookings are under-represented, but within each lead-time group the kept rows cancel at close to the true rate (Appendix B). Validation and test labels are read on October 1, 2017, after the last arrival, so every booking in those windows is scored.
+Training rule. An outcome is known only when it happens: on the cancellation date or at check-out. A booking is therefore a training row only if its planned stay ended before the fit date, July 1, 2016. This depends on dates, never on the outcome, and keeps 39,865 of 57,475 bookings (30.7% canceled). Keeping instead the bookings whose outcome happens to be known early would keep mostly cancellations, because a cancellation is recorded before the stay and a check-out only at its end. The cost is that long-lead bookings are under-represented, but within each lead-time group the kept rows cancel at close to the true rate (Appendix B). Validation and test labels are read on October 1, 2017, after the last arrival, so every booking in those windows is scored. Because these labels are complete only after the test period has ended, this is a retrospective evaluation, not a strict real-time deployment simulation: a live system would not yet know the outcome of recent bookings when it is refit.
 
 Features: twelve original columns known or plausibly known at booking: hotel, lead time, weekend and week nights, adults, children, babies, meal, market segment, distribution channel, reserved room type and arrival month (sine and cosine). Columns that record the outcome or can change after booking (reservation status, booking changes, assigned room, deposit type, adr, special requests, previous cancellations, country, agent and others) are excluded. Numeric columns are median-imputed and standardized, categorical columns one-hot encoded, all fitted on training rows only.
 
-Models: a constant baseline (the training rate, 0.3075); logistic regression (L2 penalty); and a random forest (100 trees). Each model's settings are tuned on the validation window by lowest Log Loss (grid in Appendix C), frozen, and the test window is then scored once. Selected: logistic regression C = 0.1; forest depth 20, min leaf 50. Log Loss is the primary metric because the models output probabilities; ROC-AUC measures ranking; Precision and Recall use a 0.5 threshold. Comparison is fair by construction: the baseline, logistic regression and forest use the same training rows, the same twelve features, the same preprocessing and the same windows; settings are chosen on validation only, never on the test window; and every model is scored on exactly the same bookings. Differences between models carry 95% intervals from a bootstrap that resamples whole booking weeks (2,000 resamples).
+Models: a constant baseline (the training rate, 0.3075); logistic regression (L2 penalty); and a random forest (100 trees). Each model's settings are tuned on the validation window by lowest Log Loss (grid in Appendix C), frozen, and the test window is then scored once. Selected: logistic regression C = 0.1; forest depth 20, min leaf 50. Log Loss is the primary metric because the models output probabilities; ROC-AUC measures ranking; Precision and Recall use a 0.5 threshold. Comparison is fair by construction: all three models are fitted on the same training rows and scored on exactly the same validation and test bookings; logistic regression and the forest use the same twelve features and preprocessing (the constant baseline uses no features); and settings are chosen on validation only, never on the test window. Differences between models carry 95% intervals from a bootstrap that resamples whole booking weeks (2,000 resamples).
 
 ## 3. Results
 
@@ -36,7 +36,7 @@ Validation scores are development scores because that window selected the settin
 
 ![03_model_comparison.png](../figures/03_model_comparison.png)
 
-Figure 1. Log Loss (lower is better) and ROC-AUC (higher is better) on the validation and test windows.
+Figure 1. Log Loss (lower is better) and ROC-AUC (higher is better) on the validation and test windows. Takeaway: both models beat the constant baseline, and the random forest scores best on the test window.
 
 Both models beat the baseline on both windows. On validation the two tie in Log Loss (+0.0002 for RF minus LR) and the forest ranks slightly better (AUC +0.0095). On the test window the forest is clearly better: Log Loss -0.0255 [-0.0302, -0.0214] and AUC +0.0388 [+0.0310, +0.0497], with 95% intervals that exclude zero. Logistic regression's AUC falls from 0.699 to 0.662 across windows while the forest's stays near 0.70. At the 0.5 threshold both models flag few bookings (test Recall 6.8% and 10.0%), so we compare Log Loss and AUC.
 
@@ -51,7 +51,7 @@ Table 2. Score differences with 95% intervals (bootstrap over whole booking week
 
 ![05_subgroups.png](../figures/05_subgroups.png)
 
-Figure 2. Where the models work well or poorly on the test window: ROC-AUC and calibration gap by hotel and by lead-time band. Takeaway: the forest beats the baseline in both hotels, but inside lead-time bands its ranking is weak, and bookings made more than 180 days ahead are not ranked at all.
+Figure 2. Where the models work well or poorly on the test window: ROC-AUC and calibration gap by lead-time band. Takeaway: the forest beats the baseline in both hotels, but inside lead-time bands its ranking is weak, and bookings made more than 180 days ahead are not ranked at all.
 
 Table 3. Permutation importance on the validation window (increase in Log Loss when the column is shuffled).
 
@@ -69,10 +69,10 @@ Table 4. Calibration of predicted probabilities (details in Appendix D).
 
 | Window     | Model   |   Observed rate |   Mean predicted |   Calibration intercept |   Calibration slope |   ECE (deciles) |
 |:-----------|:--------|----------------:|-----------------:|------------------------:|--------------------:|----------------:|
-| Validation | LR      |           0.377 |            0.341 |                    0.11 |                0.88 |           0.041 |
-| Validation | RF      |           0.377 |            0.314 |                    0.41 |                1.14 |           0.07  |
-| Test       | LR      |           0.327 |            0.3   |                    0.15 |                1.02 |           0.028 |
-| Test       | RF      |           0.327 |            0.294 |                    0.42 |                1.33 |           0.047 |
+| Validation | LR      |          0.3765 |           0.3406 |                    0.11 |                0.88 |           0.041 |
+| Validation | RF      |          0.3765 |           0.3139 |                    0.41 |                1.14 |           0.07  |
+| Test       | LR      |          0.3265 |           0.3002 |                    0.15 |                1.02 |           0.028 |
+| Test       | RF      |          0.3265 |           0.2937 |                    0.42 |                1.33 |           0.047 |
 
 Intercept and slope come from a logistic regression of the outcome on the model's log-odds; perfect calibration is intercept 0 and slope 1. ECE is the size-weighted mean absolute gap between observed and predicted rates over ten equal-size bins.
 
@@ -89,7 +89,7 @@ What the evidence supports, and what it does not:
 |   3 | Discrimination is moderate, and most of it comes from lead time.        | Test AUC 0.700 (RF), 0.662 (LR); lead time alone 0.646; RF within lead-time bands 0.61-0.66. Lead time has the largest permutation importance in both models.                                    | Supported, as predictive association.                              |
 |   4 | Predicted probabilities can be read as cancellation rates.              | Test mean predicted 29.4% (RF), 30.0% (LR) against 32.6% observed; RF slope 1.33; errors change sign with lead time.                                                                             | Partly supported. Recalibrate before using probabilities as rates. |
 |   5 | The 0.5 threshold gives a useful cancellation alert.                    | Test recall 6.8% (LR), 10.0% (RF).                                                                                                                                                               | Not supported; no threshold was chosen against a cost.             |
-|   6 | The test scores come from an untouched holdout.                         | The window was scored on 2026-10-08 under the Midterm protocol.                                                                                                                                  | Not supported; see below and Appendix F.                           |
+|   6 | The test scores come from an untouched holdout.                         | The window was scored on 2026-10-08 under the Midterm protocol.                                                                                                                                  | Not supported; see below and Appendix E.                           |
 |   7 | Scores would hold at the moment of booking.                             | Fields were rebuilt near arrival; booking date is a proxy; no creation-time snapshot exists.                                                                                                     | Not tested.                                                        |
 |   8 | The associations are causal, or transfer to other hotels and years.     | Observational records from two Portuguese hotels, 2015-2017; no external validation.                                                                                                             | Not supported.                                                     |
 
@@ -97,11 +97,11 @@ Recommendation: hold. The analytical findings are supported (claims 1 to 3 above
 
 The recommendation would move to conditional use as a ranking aid if the hotel scores the model prospectively on booking-time data for at least one season, recalibrates it on recent bookings, and chooses any alert threshold from the actual costs of a missed cancellation and an unnecessary intervention. Do not use the model: at the moment of booking; as literal probabilities; for bookings made more than about 180 days ahead, which it does not rank; with the default 0.5 threshold; for other hotels, countries or periods; for causal or policy questions; or to refuse or charge individual guests.
 
-Limits. On 2026-10-08, under the Midterm protocol, the Midterm logistic regression was scored on this same test window (22,541 bookings; Log Loss 0.5968). The Final protocol kept the training rule but changed features, the validation label date and the model set after that result was known, so the Final test is a second look, not an untouched holdout (Appendix F). The archive is defined by arrival date, so bookings made in a window but arriving after August 2017 are absent; this removes long-lead bookings and makes score levels differ between windows. Group bookings make observations dependent, and the data cover two hotels in one period.
+Limits. On 2026-10-08, under the Midterm protocol, the Midterm logistic regression was scored on this same test window (22,541 bookings; Log Loss 0.5968). The Final protocol kept the training rule but changed features, the validation label date and the model set after that result was known, so the Final test is a second look, not an untouched holdout (Appendix E). The archive is defined by arrival date, so bookings made in a window but arriving after August 2017 are absent; this removes long-lead bookings and makes score levels differ between windows. Group bookings make observations dependent, and the data cover two hotels in one period.
 
 ## 5. Improvements since the midterm
 
-We changed five things and the reason for each. (1) The data source is now stated up front, with authors, year and file origin, so readers can check it. (2) The split is chronological by booking date, because the goal is to predict later bookings; a random split would let the model see the future. (3) Lead time was identified as the variable that most affects cancellation, by permutation importance in both models. (4) The Midterm dropped 12,484 of 26,572 validation bookings whose outcome was not yet known, which biased the validation rate; we now read labels late enough that every booking is scored. We also added and tuned a random forest next to logistic regression, and no longer rely on the 0.5 threshold. (5) We disclose that the test window was scored before, and lower our claims accordingly.
+We changed five things and the reason for each. (1) The data source is now stated up front, with authors, year and file origin, so readers can check it. (2) The Midterm already split by booking date; we now explain and justify that choice more fully (the goal is to predict later bookings, and a random split would let the model see the future) and document how labels are timed around the split. (3) Lead time was identified as the variable that most affects cancellation, by permutation importance in both models. (4) The Midterm dropped 12,484 of 26,572 validation bookings whose outcome was not yet known, which biased the validation rate; we now read labels late enough that every booking is scored. We also added and tuned a random forest next to logistic regression, and no longer rely on the 0.5 threshold. (5) We disclose that the test window was scored before, and lower our claims accordingly.
 
 ## Appendix A. References and code
 
@@ -181,7 +181,7 @@ The forest beats the baseline in both hotels and ranks resort bookings better th
 
 By booking month the forest's test AUC runs from 0.649 to 0.732 and it under-predicts every month. Arrival month is not used as a subgroup: all test bookings were made January to May, so each arrival month holds a narrow band of lead times and slicing by it removes the main predictor by construction (forest AUC 0.53 for August arrivals).
 
-## Appendix F. Prior test exposure and further limits
+## Appendix E. Prior test exposure and further limits
 
 On 2026-10-08, under the Midterm protocol (docs/FINAL_EVALUATION_PROTOCOL.md), the Midterm logistic regression was scored on the same booking window, 2017-01-01 to 2017-05-31: 22,541 of 22,869 bookings, Log Loss 0.5968, AUC 0.6644, baseline 0.6328 (tables/final_test_metrics.csv). The Final protocol (final/PROTOCOL.md) kept the Midterm training rule but changed the features, the validation label date and the model set after that result was known. Settings were still selected on validation only and frozen before the Final test was scored. The only never-scored bookings, the 3,696 made from June 2017, are almost all short-lead because of the August 2017 arrival cutoff, so they cannot serve as a fresh test set.
 

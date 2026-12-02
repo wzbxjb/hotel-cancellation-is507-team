@@ -137,7 +137,7 @@ for x, c, lab in [(1.0, GOLD, "Earlier bookings"), (5.15, TEAL, "A risk score"),
                   (9.37, CORAL, "Hold, pending a booking-time test")]:
     box(s, x, 5.4, 0.31, 0.31, c, shape=MSO_SHAPE.OVAL)
     text(s, x - 0.04, 5.94, 3.6, 0.34, lab, 17, "FFFFFF")
-notes(s, "Title (a few seconds; fold into the next slide). Can earlier hotel bookings tell us which later "
+notes(s, "Title (about 0:05; go straight to the next slide). Can earlier hotel bookings tell us which later "
          "bookings will be canceled or become no-shows, and which recorded variables carry the most "
          "information? This is a retrospective analysis, so we make prediction and association claims, "
          "not causal ones.")
@@ -179,7 +179,7 @@ text(s, 7.0, 5.43, 5.4, 1.4, bullets([
     "Fields rebuilt near arrival; outcome fields excluded",
     "Arrivals end Aug 2017: few long-lead 2017 bookings"]), 15.5, spacing=4)
 footer(s, "doi.org/10.1016/j.dib.2018.11.126  •  github.com/rfordatascience/tidytuesday (2020-02-11). Claims are predictive associations for two hotels, not causal effects.")
-notes(s, "Data and problem, part 1 (about 1:00). Can earlier hotel bookings tell us which later bookings will be "
+notes(s, "Data and problem, part 1 (about 0:55). Can earlier hotel bookings tell us which later bookings will be "
          "canceled or become no-shows? A reservation is not an occupied room. The data are 119,390 anonymized booking "
          "records from two Portuguese hotels, published by Antonio and colleagues in 2019; one row is one booking. "
          "Cancellations and no-shows are the positive class. We score probabilities with Log Loss against a constant "
@@ -251,12 +251,10 @@ text(s, 8.52, 5.27, 3.9, 0.3, "WHY DATES, NOT OUTCOMES", 14.5, NAVY, True)
 text(s, 8.52, 5.63, 3.9, 1.3, ["Cancellations are known early, check-outs only at the end. A date rule treats both alike."],
      15.5, INK, spacing=4)
 footer(s, "Validation and test labels read Oct 1, 2017: every booking scored (Jan 1 would drop 12,484 of 26,572).  ¹ The midterm already scored this window once; it is a second look.")
-notes(s, "Data and problem, part 2 (about 1:00). We split by booking date: train, validation, test; tune on validation, score the test once. The split is chronological on purpose: the model is meant to predict bookings that come later. An outcome is known only when it happens. On July 1, 2016 "
-         "some training bookings have no outcome yet, so we train only on bookings whose planned stay was already over: "
-         "39,865 of 57,475. That choice depends on dates, not on the outcome, so canceled and completed bookings are "
-         "treated alike. The chart shows it works: in every lead-time group the kept rows cancel at about the true rate, "
-         "54% against 54% above 180 days. For validation and test we read labels on October 1, 2017, so no booking is "
-         "dropped. Reading validation labels in January would have dropped 12,484 of 26,572 bookings.")
+notes(s, "Data and problem, part 2 (about 0:50). We split by booking date, on purpose: the model should predict bookings that come later. "
+         "An outcome is known only when it happens, so on July 1, 2016 some training bookings have no outcome yet. We train only on bookings whose planned stay was already over: "
+         "39,865 of 57,475. That depends on dates, not outcomes, and the chart shows it works: in each lead-time group the kept rows cancel at about the true rate. "
+         "Validation and test labels are read on October 1, 2017, so no booking is dropped. This is a retrospective evaluation.")
 
 # ---------------------------------------------------------------- 7. Results
 s = prs.slides.add_slide(BLANK)
@@ -357,8 +355,8 @@ for (k, c, fill, its), w in zip(groups, widths):
     text(s, x + 0.25, 1.75, w - 0.4, 0.35, k, 15, c, True)
     text(s, x + 0.25, 2.25, w - 0.45, 3.9, bullets(its), 15.5, INK, spacing=8)
     x += w + 0.12
-footer(s, "Full claim-evidence table with intervals: final report, Section 6.")
-notes(s, "Main result 4 (about 0:55). Walk the claim-evidence table quickly: three supported claims, one partly supported, four not supported "
+footer(s, "Full claim-evidence table with intervals: final report, Section 4.")
+notes(s, "Main result 4 (about 0:45). Walk the claim-evidence table quickly: three supported claims, one partly supported, four not supported "
          "or not tested. This is what drives the recommendation on the next slide.")
 
 # ---------------------------------------------------------------- 11. Recommendation
@@ -387,13 +385,9 @@ text(s, 6.93, 4.6, 5.55, 1.85, bullets([
     "For other hotels, periods or channel mixes",
     "For causal questions, or to refuse or charge guests"]), 15, spacing=3)
 footer(s, "Not reject: the model beats the baseline in both hotels, every lead-time band and every booking month.")
-notes(s, "Implications 1 (about 1:00). Our recommendation is hold. The findings are "
-         "supported: the forest ranks later bookings better than logistic regression, and lead time carries most "
-         "of the signal. But the features were recorded near arrival, the probabilities run about three points low, "
-         "and this test window was already scored once at the Midterm, so the final test is a second look. Before "
-         "anyone acts on these scores, the model needs a prospective test on booking-time data and recalibration. "
-         "It should not be used for bookings made more than about 180 days ahead, as literal probabilities, or for "
-         "causal or policy questions.")
+notes(s, "Implications 1 (about 0:55). Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. "
+         "But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once at the Midterm. "
+         "Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.")
 
 # ---------------------------------------------------------------- I2. Learned
 s = prs.slides.add_slide(BLANK)
@@ -411,7 +405,7 @@ box(s, 0.73, 6.15, 11.87, 0.62, CORAL, adj=0.2)
 text(s, 0.98, 6.27, 11.4, 0.4, "Since the midterm: source stated, time-based split, every booking scored, random forest added, test exposure disclosed.",
      15, "FFFFFF", True)
 footer(s, "Each change is marked ▲ on the slide where it appears.")
-notes(s, "Implications, part 2 (about 1:00). Three lessons. One: an outcome is known only when it happens, so labels must be "
+notes(s, "Implications, part 2 (about 0:45). Three lessons. One: an outcome is known only when it happens, so labels must be "
          "read late enough. Two: a better ranker is not a better probability; the forest ranks best but logistic regression is better calibrated. "
          "Three: a test set is spent once seen, so we disclose that our final test is a second look. One-line recap: the orange tags on earlier slides "
          "show what we changed since the midterm: stated source, time-based split, every booking scored, a tuned random forest, and disclosed test exposure.")
@@ -428,7 +422,7 @@ text(s, 0.9, 3.75, 11.4, 0.9,
      "Before anyone acts on the scores: test them on booking-time data and recalibrate.", 21, "D6E4ED")
 text(s, 0.9, 5.6, 11, 0.5, "Thank you  •  Questions?", 26, GOLD, True)
 text(s, 0.9, 6.5, 11.5, 0.4, "Code, report and tables: github.com/wzbxjb/hotel-cancellation-is507-team", 15, "D6E4ED")
-notes(s, "Close and open Q&A.")
+notes(s, "Close (about 0:10): one-sentence bottom line, thank you, then Q&A. Spare time in the plan: about 0:30 for slide changes and hand-offs.")
 
 # ---------------------------------------------------------------- 12. Contributions
 s = prs.slides.add_slide(BLANK)
