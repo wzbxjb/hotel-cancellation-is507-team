@@ -83,8 +83,16 @@ def run():
         environment=dict(python=platform.python_version(),pandas=pd.__version__,sklearn=sklearn.__version__),
         interpretation='Later-period retrospective selected-cohort test; not certified creation-time prediction.')
     if record.exists():
-        # Stable empirical outputs must match when rerun; paths/time are not included.
-        assert result==old, 'Reproduction changed the frozen final-test result.'
+        # Empirical outputs must match when rerun; the model file hash and package
+        # versions depend on the environment, and floats may differ in the last digits.
+        def same(a, b):
+            if isinstance(a, dict): return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+            if isinstance(a, list): return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+            if isinstance(a, float): return bool(np.isclose(a, b, rtol=0, atol=1e-9))
+            return a == b
+        skip = {'model_sha256', 'environment'}
+        assert same({k: v for k, v in result.items() if k not in skip},
+                    {k: v for k, v in old.items() if k not in skip}), 'Reproduction changed the final-test result.'
     record.write_text(json.dumps(result,indent=2))
     (ROOT/'data/processed/HOLDOUT_POLICY.md').write_text('# Frozen final-test policy\n\nThe inherited development notebooks reject holdout reads/scoring. src.final_evaluation is the declared final-test entry point under docs/FINAL_EVALUATION_PROTOCOL.md. January-May 2017 eligibility requires status and planned departure before September 1. 3,696 later proxy-date rows remain unused; 328 window candidates are excluded. This is procedural control, not encryption.\n')
     print(json.dumps(result,indent=2))

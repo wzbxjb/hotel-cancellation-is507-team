@@ -1,4 +1,4 @@
-"""Reproduce development and the frozen retrospective final test."""
+"""Reproduce the Midterm analysis (audit, EDA, preprocessing, logistic baseline, error analysis, test)."""
 from pathlib import Path
 import os,subprocess,sys
 ROOT=Path(__file__).resolve().parent
@@ -11,4 +11,4 @@ from src.final_figures import run as final_figures
 for stage in [audit,eda,preprocessing,modeling,errors,final_evaluation,final_figures]:
     print('Running',stage.__name__,flush=True)
     stage()
-print('Analysis reproduced. Run run_notebooks.py to refresh all six saved notebooks.')
+print('Midterm analysis reproduced. Open notebooks/01-06 in Jupyter to walk through each stage.')

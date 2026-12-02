@@ -1,0 +1,46 @@
+{
+  "fit_origin": "2016-07-01",
+  "observation_end": "2017-10-01",
+  "primary_train_ids_sha256": "d8a2fd5ed2218a375c3e53a9b1396cb105a1ff70d41bb4c35ecaca2e0f02ec5f",
+  "validation_ids_sha256": "4578795ad8ca1e22b41455df0e2c3148b4bab64b07382fa8724477475ec83601",
+  "conservative_raw_features": [
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "hotel",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "arrival_date_month"
+  ],
+  "expanded_raw_features": [
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "hotel",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "arrival_date_month",
+    "is_repeated_guest"
+  ],
+  "LR_iterations": 41,
+  "LR_extended_iterations": 46,
+  "RF": {
+    "n_estimators": 100,
+    "max_depth": 10,
+    "min_samples_leaf": 10,
+    "max_features": "sqrt",
+    "random_state": 507,
+    "n_jobs": 1
+  },
+  "protocol_sha256": "fd24be5c05cd776f07c9073dba9ddff46e52a7b1bc2eff67a5188560484407de"
+}

@@ -1,8 +1,6 @@
-.venv/
-.cache/
 __pycache__/
 *.pyc
+.cache/
+.venv/
 .DS_Store
 .ipynb_checkpoints/
-data/processed/*.csv
-data/processed/*.joblib

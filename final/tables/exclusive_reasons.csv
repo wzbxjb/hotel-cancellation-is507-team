@@ -1,0 +1,13 @@
+partition,reason,n,events,rate,canceled,no_show,completed,median_lead
+train,retained_both,39865,12258,0.30748777122789417,11671,587,27607,38.0
+train,canceled_stay_pending,5738,5736,0.9996514464970373,5730,6,2,250.0
+train,departure_passed_status_pending,0,0,,0,0,0,
+train,both_pending,11872,2645,0.2227931266846361,2556,89,9227,185.0
+train,date_inconsistent,0,0,,0,0,0,
+train,missing_date,0,0,,0,0,0,
+validation,retained_both,14088,3689,0.2618540601930721,3545,144,10399,24.0
+validation,canceled_stay_pending,4080,4080,1.0,4077,3,0,159.0
+validation,departure_passed_status_pending,0,0,,0,0,0,
+validation,both_pending,8404,2236,0.2660637791527844,2139,97,6168,164.0
+validation,date_inconsistent,0,0,,0,0,0,
+validation,missing_date,0,0,,0,0,0,

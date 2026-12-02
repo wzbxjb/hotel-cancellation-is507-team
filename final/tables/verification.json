@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "counts_reconciled": true,
+  "validation_and_test_scores_recomputed": true,
+  "shared_model_samples_verified": true,
+  "settings_frozen_before_test": true,
+  "original_columns_covered": 32
+}

@@ -1,0 +1,33 @@
+{
+  "selected": {
+    "LR": {
+      "C": 0.1
+    },
+    "RF": {
+      "max_depth": 20,
+      "min_samples_leaf": 50
+    }
+  },
+  "selection_rule": "lowest validation Log Loss within each model family",
+  "fit_origin": "2016-07-01",
+  "observation_end": "2017-10-01",
+  "seed": 507,
+  "training_prior": 0.30748777122789417,
+  "train_ids_sha256": "18a0c96e26a498c5e575145c80000fbc62008b175c2558619225434990e11c17",
+  "validation_ids_sha256": "4578795ad8ca1e22b41455df0e2c3148b4bab64b07382fa8724477475ec83601",
+  "features": [
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "hotel",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "arrival_date_month"
+  ],
+  "protocol_sha256": "957326e47d5f5eddfb310ba4cbacd05ace542325ef3857431a9aa08ad3e071a5"
+}

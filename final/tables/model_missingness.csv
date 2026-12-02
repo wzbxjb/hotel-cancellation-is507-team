@@ -1,0 +1,13 @@
+feature,train_missing,validation_missing
+lead_time,0,0
+stays_in_weekend_nights,0,0
+stays_in_week_nights,0,0
+adults,0,0
+children,4,0
+babies,0,0
+hotel,0,0
+meal,0,0
+market_segment,0,0
+distribution_channel,0,0
+reserved_room_type,0,0
+arrival_date_month,0,0
