@@ -38,11 +38,11 @@ Walk the claim-evidence table quickly: three supported claims, one partly suppor
 
 ### 7. Recommendation (slide 8) (5:40-6:35, 55s)
 
-Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once at the Midterm. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.
+Our recommendation is hold. The findings are supported: the forest ranks later bookings better than logistic regression, and lead time carries most of the signal. But the features were recorded near arrival, the probabilities run about three points low, and this test window was already scored once before the design was finalized. Before anyone acts on the scores, they need a prospective test on booking-time data and recalibration. Do not use them beyond about 180 days of lead time, as literal probabilities, or for causal questions.
 
 ### 8. Lessons, and what we improved (slide 9) (6:35-7:20, 45s)
 
-Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: since the midterm we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.
+Three lessons: training rows must be chosen by date, not by outcome; a better ranker is not a better probability; a test set is spent once seen. One-line recap of the orange tags on earlier slides: what we refined is that we state the source up front, split by booking date, score every validation booking, add and tune a random forest, and disclose that the test window had been seen.
 
 ### 9. Close (slide 10) (7:20-7:30, 10s)
 
